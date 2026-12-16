@@ -2,6 +2,7 @@ package org.tidepool.keycloak.extensions.broker;
 
 import org.keycloak.models.IdentityProviderModel;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -9,6 +10,8 @@ public class SMARTIdentityProviderConfig extends IdentityProviderModel  {
 
     static final String ISSUER = "issuer";
     static final String CLIENT_ID = "clientId";
+    static final String SEND_EPIC_CLIENT_ID_HEADER = "sendEpicClientIdHeader";
+    static final String EPIC_CLIENT_ID_HEADER = "Epic-Client-ID";
 
     public SMARTIdentityProviderConfig(IdentityProviderModel identityProviderModel) {
         super(identityProviderModel);
@@ -88,6 +91,33 @@ public class SMARTIdentityProviderConfig extends IdentityProviderModel  {
 
     public void setForwardParameters(String params) {
         getConfig().put("forwardParameters", params);
+    }
+
+    /**
+     * Whether to send the client id in the {@code Epic-Client-ID} header when fetching
+     * {@code <issuer>/.well-known/smart-configuration}. Some Epic instances return client-specific
+     * endpoints and issuer only when this header is present; without it they return generic values
+     * whose issuer does not match the {@code iss} of the ID tokens issued to the client.
+     * <p>
+     * This does not affect {@link #canReuseMaskedClientSecret}: the discovery document still comes from
+     * the issuer, so the issuer's server, not this flag, decides where the secret is sent.
+     */
+    public boolean isSendEpicClientIdHeader() {
+        return Boolean.parseBoolean(getConfig().get(SEND_EPIC_CLIENT_ID_HEADER));
+    }
+
+    public void setSendEpicClientIdHeader(boolean send) {
+        getConfig().put(SEND_EPIC_CLIENT_ID_HEADER, String.valueOf(send));
+    }
+
+    /** Headers to send with the smart-configuration discovery request, besides {@code Accept}. */
+    public Map<String, String> getDiscoveryHeaders() {
+        Map<String, String> headers = new LinkedHashMap<>();
+        String clientId = normalize(getClientId());
+        if (isSendEpicClientIdHeader() && clientId != null) {
+            headers.put(EPIC_CLIENT_ID_HEADER, clientId);
+        }
+        return headers;
     }
 
     public String getFHIRVersion() {

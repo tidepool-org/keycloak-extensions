@@ -59,6 +59,9 @@ public class SMARTIdentityProviderFactory extends AbstractIdentityProviderFactor
                 .property().name("scopes").label("Scopes").type(ProviderConfigProperty.STRING_TYPE).add()
                 .property().name("forwardParameters").label("Forward Parameters").type(ProviderConfigProperty.STRING_TYPE).add()
                 .property().name("fhirVersion").label("FHIR Version").type(ProviderConfigProperty.LIST_TYPE).options(SUPPORTED_FHIR_VERSIONS).defaultValue(SUPPORTED_FHIR_VERSIONS[0]).required(true).add()
+                .property().name(SMARTIdentityProviderConfig.SEND_EPIC_CLIENT_ID_HEADER).label("Send Epic-Client-ID Header")
+                    .helpText("Send the client ID in the Epic-Client-ID header when fetching the SMART configuration. Enable for Epic instances that return client-specific endpoints and issuer.")
+                    .type(ProviderConfigProperty.BOOLEAN_TYPE).defaultValue("false").add()
                 .build();
     }
 

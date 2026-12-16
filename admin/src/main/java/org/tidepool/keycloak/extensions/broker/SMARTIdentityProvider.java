@@ -31,7 +31,7 @@ public class SMARTIdentityProvider extends OIDCIdentityProvider {
     private final SMARTIdentityProviderConfig config;
 
     public SMARTIdentityProvider(KeycloakSession session, SMARTIdentityProviderConfig config) {
-        super(session, discoverConfig(session, config.getIssuer()));
+        super(session, discoverConfig(session, config.getIssuer(), config.getDiscoveryHeaders()));
 
         this.config = config;
         getConfig().setEnabled(config.isEnabled());
@@ -107,7 +107,7 @@ public class SMARTIdentityProvider extends OIDCIdentityProvider {
         return String.join(",", set.stream().map(String::trim).toArray(String[]::new));
     }
 
-    private static OIDCIdentityProviderConfig discoverConfig(KeycloakSession session, String issuer) {
+    private static OIDCIdentityProviderConfig discoverConfig(KeycloakSession session, String issuer, Map<String, String> headers) {
         OIDCIdentityProviderFactory factory = new OIDCIdentityProviderFactory();
         OIDCIdentityProviderConfig identityProviderConfig = factory.createConfig();
 
@@ -121,6 +121,9 @@ public class SMARTIdentityProvider extends OIDCIdentityProvider {
 
         String smartConfigurationUrl = issuer + ".well-known/smart-configuration";
         SimpleHttp request = SimpleHttp.doGet(smartConfigurationUrl, session).header("Accept", "application/fhir+json");
+        for (Map.Entry<String, String> header : headers.entrySet()) {
+            request = request.header(header.getKey(), header.getValue());
+        }
 
         try {
             SimpleHttp.Response response = request.asResponse();
