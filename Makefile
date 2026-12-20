@@ -1,6 +1,6 @@
 keycloak_version = 26.8.2
 date := $(shell date -u +"%Y-%m-%dT%H-%M-%S")
-image_tag := $(keycloak_version)-$(date)
+image_tag := $(keycloak_version)-$(date)-$(git rev-parse --short HEAD)
 
 .PHONY: submodules
 submodules:
